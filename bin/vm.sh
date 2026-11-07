@@ -228,8 +228,6 @@ then
   qemu-img create -f qcow2 "${primary_disk}" 200G
 fi
 
-set -x
-
 qemu-system-x86_64 \
   -enable-kvm \
   -machine q35,accel=kvm \
