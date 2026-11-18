@@ -184,16 +184,26 @@ function debug() {
 tpm_args=()
 if [ "${tpm}" = "true" ]
 then
-  swtpm socket --tpmstate dir="${vm_root}" --ctrl type=unixio,path="${vm_root}/swtpm-sock" --tpm2 &
+  # Ensure user-local swtpm CA configs exist in ~/.config/ for rootless execution on Fedora
+  swtpm_setup --create-config-files skip-if-exist
+
+  # Initialize the single-file TPM state once if it doesn't exist yet
+  if [ ! -f "${vm_root}/tpm2.state" ]; then
+    swtpm_setup --tpmstate "file://${vm_root}/tpm2.state" --tpm2 --create-ek-cert --create-platform-cert
+  fi
+
+  # Remove any stale socket and start swtpm using the linear file backend with fcntl locking
+  rm -f "${vm_root}/swtpm-sock"
+  # swtpm socket --tpmstate "backend-uri=file://${vm_root}/tpm2.state,lock" --ctrl "type=unixio,path=${vm_root}/swtpm-sock" --tpm2 --terminate &
+  swtpm socket --tpmstate "backend-uri=file://${vm_root}/tpm2.state,lock" \
+    --ctrl "type=unixio,path=${vm_root}/swtpm-sock" \
+    --tpm2 --terminate --log file="${vm_root}/swtpm.log",level=20 &
 
   # Wait briefly for the socket to appear before launching QEMU
   while [[ ! -S "${vm_root}/swtpm-sock" ]]; do sleep 0.05; done
 
   tpm_args=("-chardev" "socket,id=chrtpm,path=${vm_root}/swtpm-sock" "-tpmdev" "emulator,id=tpm0,chardev=chrtpm" "-device" "tpm-crb,tpmdev=tpm0")
 fi
-
-# setup
-# exit 1
 
 verify_usb_device_permissions
 verify_pci_isolation
@@ -322,8 +332,8 @@ qemu-system-x86_64 \
   `#-nic user,hostfwd=tcp::8000-:8000,smb=/home/will/Downloads` \
   -netdev user,id=net0,smb=/home/will/Downloads -device virtio-net-pci,netdev=net0 \
   `# UEFI` \
-  -drive if=pflash,format=raw,readonly=on,file=${vars_fd} \
-  -drive if=pflash,format=raw,file=${nvram_fd} \
+  -drive if=pflash,readonly=on,file=${nvram_fd} \
+  -drive if=pflash,file=${vars_fd} \
   `# SATA Controller` \
   -device ich9-ahci,id=sata \
     `# Specifically set serial/model numbers. Else, Windows 11 may do odd things during installation` \
