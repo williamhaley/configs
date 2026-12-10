@@ -304,6 +304,13 @@ then
   cp "${nvram_source}" "${nvram_fd}"
 fi
 
+get_uefi_format() {
+  case "$1" in
+    *.qcow2|*.QCOW2) printf '%s' "qcow2" ;;
+    *) printf '%s' "raw" ;;
+  esac
+}
+
 primary_disk="${vm_root}/sda1.qcow2"
 if [ ! -f "${primary_disk}" ]
 then
@@ -332,8 +339,8 @@ qemu-system-x86_64 \
   `#-nic user,hostfwd=tcp::8000-:8000,smb=/home/will/Downloads` \
   -netdev user,id=net0,smb=/home/will/Downloads -device virtio-net-pci,netdev=net0 \
   `# UEFI` \
-  -drive if=pflash,readonly=on,file=${nvram_fd} \
-  -drive if=pflash,file=${vars_fd} \
+  -drive "if=pflash,format=$(get_uefi_format "${nvram_fd}"),readonly=on,file=${nvram_fd}" \
+  -drive "if=pflash,format=$(get_uefi_format "${vars_fd}"),file=${vars_fd}" \
   `# SATA Controller` \
   -device ich9-ahci,id=sata \
     `# Specifically set serial/model numbers. Else, Windows 11 may do odd things during installation` \
