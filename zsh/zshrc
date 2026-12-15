@@ -39,6 +39,10 @@ then
 	PATH=$PATH:$(go env GOPATH)/bin
 fi
 
+# Claude
+export CLAUDE_CODE_PLUGIN_DIRS=~/src/configs/claude/plugins
+export FORCE_HYPERLINK=1
+
 # Python
 export PYENV_ROOT="$HOME/.pyenv"
 command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
@@ -144,6 +148,14 @@ alias yt-dlp='yt-dlp --write-sub --write-auto-sub --sub-lang "en.*"'
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 
+# pnpm
+export PNPM_HOME="$HOME/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+# pnpm end
+
 default_ascii_art='⠀⠀⠀⣀⣤⣶⡶⠿⢿⣿⣶⣶⣤⣀⠀⠀⠀
 ⠀⢀⣾⣿⠋⠁⠀⠀⠀⠀⠙⢿⣿⣿⣷⣄⠀
 ⠀⣿⣿⣿⡀⠀⠀⠀⠀⠀⠀⠈⣿⣿⣿⣿⡄
@@ -166,8 +178,9 @@ no identifiable art for this machine.
 define or disable custom ascii art in .zshrc.local'
 
 _startup_hook() {
-	# Set ascii_art as desired in `.zshrc.local`.
-	echo "${ascii_art:-${default_ascii_art}}"
+	# Set ascii_art as desired in `.zshrc.local`; an empty string disables it.
+	local art="${ascii_art-${default_ascii_art}}"
+	[[ -n "$art" ]] && echo "$art"
 
 	# Remove this function from precmd so it doesn't run again.
 	precmd_functions=(${precmd_functions:#_startup_hook})
@@ -181,4 +194,3 @@ if [ -f "${HOME}/.zshrc.local" ]
 then
 	source "${HOME}/.zshrc.local"
 fi
-

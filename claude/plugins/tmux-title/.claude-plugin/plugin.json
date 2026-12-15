@@ -1,0 +1,1 @@
+{ "name": "tmux-title", "version": "0.1.0", "description": "Renames the tmux window to a title Claude leaves in /tmp/claude/tmux-title-<pane>" }

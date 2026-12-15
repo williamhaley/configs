@@ -1,0 +1,9 @@
+  {
+    "name": "Quiet user",
+    "base": "dark",
+    "overrides": {
+      "userMessageBackground": "#1e1b4b",
+      "briefLabelYou": "#38bdf8",
+      "briefLabelClaude": "#a78bfa"
+    }
+  }

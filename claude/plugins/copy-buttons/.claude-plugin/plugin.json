@@ -1,0 +1,1 @@
+{ "name": "copy-buttons", "version": "0.1.0", "description": "Clickable copy buttons under code blocks, inline code and links in Claude's replies, plus /snip to copy by number" }

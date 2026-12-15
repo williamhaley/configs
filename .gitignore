@@ -3,4 +3,5 @@ __pycache__
 .DS_Store
 .zsh_sessions
 node_modules
+*.bak
 
